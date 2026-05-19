@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Relocate Explorer
 
-## Getting Started
+Interactive 3D globe for exploring and comparing cities worldwide. Built with Next.js 16, MapLibre GL JS, and Tailwind CSS.
 
-First, run the development server:
+## Features
+
+- **Interactive globe** — MapLibre GL JS v5 with globe projection. Click any city or search to load its panel.
+- **Quality of life scores** — 7-dimension radar chart (Cost, Safety, Healthcare, Education, Career, Lifestyle, Infrastructure) powered by WhereNext.
+- **Climate data** — Monthly temperature and rainfall charts via Open-Meteo historical archive.
+- **Cost of living** — Monthly budget breakdown (groceries, rent, utilities, transport) with affordability rating.
+- **Salary insights** — Median net salary vs local cost of living coverage.
+- **Country info** — Currency, exchange rate, languages, public holidays, sunrise/sunset.
+- **City comparison** — Side-by-side table for up to 5 cities across all dimensions.
+- **City photos** — Hero images via Pexels API.
+- **Dark / light mode** — Fully themed map and UI.
+- **English / Spanish** — Full i18n with auto-detection by browser language or timezone.
+
+## Data sources
+
+| Source | Data |
+|--------|------|
+| [WhereNext](https://getwherenext.com) | Quality of life scores, cost of living, median salaries |
+| [Open-Meteo](https://open-meteo.com) | Historical climate + current weather |
+| [Nominatim / OSM](https://nominatim.org) | City search and reverse geocoding |
+| [REST Countries](https://restcountries.com) | Country info (currency, languages, flag) |
+| [Open Exchange Rates](https://open.er-api.com) | Live exchange rates |
+| [Nager.Date](https://date.nager.at) | Public holidays |
+| [Sunrise-Sunset](https://sunrise-sunset.org) | Daylight hours |
+| [Pexels](https://pexels.com) | City photography |
+| [OpenFreeMap](https://openfreemap.org) | Map tiles (Positron style) |
+
+## Getting started
 
 ```bash
+npm install
+cp .env.example .env.local   # fill in your Pexels API key
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `NEXT_PUBLIC_PEXELS_API_KEY` | Yes | [Pexels API key](https://www.pexels.com/api/) for city photos |
 
-## Learn More
+## Stack
 
-To learn more about Next.js, take a look at the following resources:
+- **Next.js 16.2** — App Router, static export
+- **MapLibre GL JS 5.24** — Globe projection map
+- **Tailwind CSS 4** — Utility styling
+- **TypeScript 5** — Strict types throughout
+- **Lucide React** — Icons
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Works out of the box on Vercel. Add `NEXT_PUBLIC_PEXELS_API_KEY` to your project's environment variables.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run build   # verify before pushing
+```

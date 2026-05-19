@@ -1,26 +1,225 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+@import 'maplibre-gl/dist/maplibre-gl.css';
+
 @import "tailwindcss";
 
+/* ── Cosmos design tokens ── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Backgrounds */
+  --cosmos-bg-primary:   #0A0A0A;
+  --cosmos-bg-secondary: #141414;
+  --cosmos-bg-tertiary:  #1F1F1F;
+  /* Accents */
+  --cosmos-accent:       #FFFFFF;
+  --cosmos-accent-dim:   #1E1E1E;
+  /* Text */
+  --cosmos-text-primary:   #F5F5F5;
+  --cosmos-text-secondary: #888888;
+  --cosmos-text-muted:     #555555;
+
+  /* Legacy aliases (keeps existing components working) */
+  --bg-dark: #0A0A0A;
+  --bg-dark-glass: rgba(14, 14, 14, 0.88);
+  --bg-light-glass: rgba(255, 255, 255, 0.72);
+  --border-dark: rgba(255, 255, 255, 0.07);
+  --border-light: rgba(0, 0, 0, 0.06);
+  --text-dark: #F5F5F5;
+  --text-dark-sec: #888888;
+  --text-light: #111827;
+  --text-light-sec: #6b7280;
+  --accent-cyan: #06b6d4;
+  --accent-purple: #8b5cf6;
+  --accent-rose: #f43f5e;
+  --accent-green: #22c55e;
+  --accent-yellow: #eab308;
+  --panel-width: 420px;
+  --search-height: 48px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  height: 100%;
+  /* overflow: hidden on html blocks all touch events on iOS Safari — do NOT set it here */
+  overscroll-behavior: none;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  /* overflow: hidden only on body (not html) is safe; but the <main> handles containment */
+  overscroll-behavior: none;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--cosmos-bg-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* Animations */
+@keyframes slideInRight {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideInUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInScale {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+@keyframes relocate-pulse {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+/* Glassmorphism base classes */
+.glass-dark {
+  background: var(--bg-dark-glass);
+  border: 1px solid var(--border-dark);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.glass-light {
+  background: var(--bg-light-glass);
+  border: 1px solid var(--border-light);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+@media (prefers-reduced-transparency) {
+  .glass-dark {
+    background: #0a0a12 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .glass-light {
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* Loading skeleton */
+.skeleton {
+  background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: 8px;
+}
+
+/* Map overrides */
+.maplibregl-canvas { cursor: grab; }
+.maplibregl-canvas:active { cursor: grabbing; }
+.maplibregl-ctrl-bottom-left,
+.maplibregl-ctrl-bottom-right { opacity: 0.3; }
+
+/* Gradient text */
+.gradient-text {
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Button gradient */
+.btn-gradient {
+  background: linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-cyan) 100%);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-gradient:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(139, 92, 246, 0.3);
+}
+
+/* Input styles */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.1);
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  cursor: pointer;
+  border: 2px solid rgba(255,255,255,0.2);
+}
+
+/* ── Cosmos landing transition ── */
+@keyframes cosmosExit {
+  0%   { opacity: 1; transform: scale(1); filter: blur(0px); }
+  60%  { opacity: 0.3; transform: scale(1.015); filter: blur(2px); }
+  100% { opacity: 0; transform: scale(1.02); filter: blur(6px); }
+}
+
+@keyframes cosmosEnter {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Gallery image entrance — plays automatically on mount via CSS, no JS gate needed */
+@keyframes cosmosImageIn {
+  from { opacity: 0; transform: var(--img-transform) translateY(12px) scale(0.97); }
+  to   { opacity: 0.82; transform: var(--img-transform); }
+}
+
+@keyframes cosmosHeroIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Hide gallery images on small screens */
+@media (max-width: 767px) {
+  .cosmos-desktop-only {
+    display: none !important;
+  }
 }
